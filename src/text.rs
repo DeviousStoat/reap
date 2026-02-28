@@ -86,14 +86,14 @@ impl Rectangle {
         left: f64,
         right: f64,
     ) -> bool {
-        let (l, t, r, b) = self.normalized();
+        let (l, t, r, b) = other.normalized();
         let expanded = Rectangle {
             top: t - top,
             left: l - left,
             bottom: b + bottom,
             right: r + right,
         };
-        other.overlaps(&expanded, 0.0)
+        self.overlaps(&expanded, 0.0)
     }
 
     pub fn vertical_overlap(&self, other: &Rectangle, threshold: f64) -> bool {
@@ -4769,5 +4769,14 @@ mod tests {
         assert!(is_discardable_block("_-_-"));
         assert!(!is_discardable_block("A-"));
         assert!(!is_discardable_block("A_B"));
+    }
+
+    #[test]
+    fn overlaps_with_margins_bottom() {
+        let to_overlap = make_bbox_rect(50.0, 50.0, 100.0, 100.0);
+        let overlap_on = make_bbox_rect(0.0, 0.0, 10.0, 100.0);
+
+        assert!(to_overlap.overlaps_with_margins(&overlap_on, 0.0, 50.0, 0.0, 0.0));
+        assert!(!to_overlap.overlaps_with_margins(&overlap_on, 0.0, 10.0, 0.0, 0.0));
     }
 }
